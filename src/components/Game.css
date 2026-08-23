@@ -171,6 +171,11 @@ button {
   display: flex;
   align-items: center;
 
+  .main-menu {
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
+}
   background:
     linear-gradient(
       90deg,
