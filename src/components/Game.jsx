@@ -36,7 +36,58 @@ const START_ENEMIES = [
   { x: 14.5, y: 14.5 },
   { x: 4.5, y: 17.5 },
 ];
+if (screen === "jobs") {
+  return (
+    <div className="jobs-screen">
 
+      <div className="jobs-panel">
+
+        <h1>JOBS</h1>
+
+        <p className="money">
+          MONEY: $5,000
+        </p>
+
+        <div className="job-list">
+
+          <button className="job-card">
+            <h2>SECURITY GUARD</h2>
+            <p>Protect buildings and keep the area safe.</p>
+            <strong>$500 / DAY</strong>
+          </button>
+
+          <button className="job-card">
+            <h2>DELIVERY DRIVER</h2>
+            <p>Deliver packages around the city.</p>
+            <strong>$350 / DAY</strong>
+          </button>
+
+          <button className="job-card">
+            <h2>MECHANIC</h2>
+            <p>Repair vehicles and earn money.</p>
+            <strong>$600 / DAY</strong>
+          </button>
+
+          <button className="job-card">
+            <h2>SOLDIER</h2>
+            <p>Take on dangerous military missions.</p>
+            <strong>$1,000 / MISSION</strong>
+          </button>
+
+        </div>
+
+        <button
+          className="back-button"
+          onClick={() => setScreen("menu")}
+        >
+          BACK
+        </button>
+
+      </div>
+
+    </div>
+  );
+}
 const clamp = (v, min, max) =>
   Math.max(min, Math.min(max, v));
 
@@ -1605,7 +1656,12 @@ function Game() {
           <button onClick={startGame}>
             PLAY MISSION
           </button>
-
+<button
+  type="button"
+  onClick={() => setScreen("jobs")}
+>
+  JOBS
+</button>
           <button
             onClick={() =>
               setScreen("missions")
