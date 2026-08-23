@@ -1,0 +1,952 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050505;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.game-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #050505;
+  color: white;
+}
+
+.game-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* =====================================
+   INTRO
+===================================== */
+
+.studio-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      #263136 0%,
+      #090c0e 45%,
+      #000 100%
+    );
+
+  color: white;
+
+  animation: introOut 3.5s forwards;
+}
+
+.intro-glow {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+
+  background: rgba(30, 220, 190, 0.08);
+
+  filter: blur(80px);
+
+  border-radius: 50%;
+}
+
+.studio-intro h1 {
+  position: relative;
+  margin: 25px 0 12px;
+
+  font-size: clamp(35px, 6vw, 80px);
+
+  letter-spacing: 14px;
+  font-weight: 900;
+
+  animation: studioIn 2.4s ease;
+}
+
+.studio-intro p {
+  position: relative;
+
+  margin: 0;
+
+  color: #19d8c0;
+
+  letter-spacing: 9px;
+  font-size: 13px;
+
+  animation: presentIn 1.5s ease;
+}
+
+.intro-line {
+  width: min(600px, 75vw);
+  height: 1px;
+
+  background: #e50914;
+
+  box-shadow:
+    0 0 20px rgba(229, 9, 20, 0.8);
+
+  animation: lineIn 2s ease;
+}
+
+@keyframes studioIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    letter-spacing: 30px;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 14px;
+  }
+}
+
+@keyframes presentIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lineIn {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes introOut {
+  0%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* =====================================
+   MAIN MENU
+===================================== */
+
+.main-menu {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.96),
+      rgba(0, 0, 0, 0.62),
+      rgba(0, 0, 0, 0.18)
+    ),
+    radial-gradient(
+      circle at 75% 50%,
+      #536064,
+      #1a2021 45%,
+      #030303 80%
+    );
+
+  color: white;
+}
+
+.main-menu::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,.015) 0px,
+      rgba(255,255,255,.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+
+  pointer-events: none;
+}
+
+.menu-content {
+  position: relative;
+  z-index: 5;
+
+  margin-left: 8vw;
+
+  animation: menuIn 0.8s ease;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.menu-small {
+  color: #aaa;
+
+  letter-spacing: 7px;
+  font-size: 11px;
+}
+
+.menu-content h1 {
+  margin: 20px 0 10px;
+
+  font-family:
+    Impact,
+    "Arial Narrow Bold",
+    sans-serif;
+
+  font-size: clamp(110px, 16vw, 210px);
+
+  line-height: 0.7;
+
+  letter-spacing: -8px;
+}
+
+.menu-content h1 strong {
+  display: block;
+
+  color: #e50914;
+
+  text-shadow:
+    0 0 30px rgba(229, 9, 20, 0.35);
+}
+
+.slogan {
+  margin: 35px 0;
+
+  color: #19d8c0;
+
+  letter-spacing: 7px;
+  font-size: 14px;
+}
+
+.menu-content button {
+  display: block;
+
+  width: 320px;
+
+  margin: 10px 0;
+
+  padding: 17px 20px;
+
+  border: 1px solid #555;
+
+  background: rgba(0, 0, 0, 0.68);
+
+  color: white;
+
+  text-align: left;
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+  transition:
+    transform 0.18s,
+    background 0.18s,
+    border 0.18s;
+}
+
+.menu-content button:first-of-type {
+  background: #99080d;
+  border-color: #e50914;
+}
+
+.menu-content button:hover {
+  transform: translateX(12px);
+
+  background: #e50914;
+
+  border-color: white;
+}
+
+.menu-info {
+  margin-top: 30px;
+
+  color: #666;
+
+  font-size: 10px;
+
+  letter-spacing: 3px;
+}
+
+/* =====================================
+   GAME HUD
+===================================== */
+
+.game-top {
+  position: absolute;
+
+  top: 25px;
+  left: 205px;
+  right: 30px;
+
+  z-index: 20;
+
+  display: flex;
+  justify-content: space-between;
+
+  pointer-events: none;
+}
+
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mission span {
+  color: #e50914;
+
+  font-size: 10px;
+
+  font-weight: 900;
+
+  letter-spacing: 5px;
+}
+
+.mission strong {
+  font-size: 15px;
+
+  letter-spacing: 4px;
+}
+
+.mission small {
+  color: #aaa;
+
+  font-size: 9px;
+
+  letter-spacing: 3px;
+}
+
+.location {
+  color: #aaa;
+
+  font-size: 10px;
+
+  letter-spacing: 6px;
+}
+
+.bottom-hud {
+  position: absolute;
+
+  left: 30px;
+  right: 30px;
+  bottom: 65px;
+
+  z-index: 30;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  pointer-events: none;
+}
+
+.health {
+  width: 250px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.health small,
+.kills small {
+  color: #aaa;
+
+  font-size: 9px;
+
+  letter-spacing: 2px;
+}
+
+.health strong {
+  font-size: 19px;
+}
+
+.health-bar {
+  width: 140px;
+  height: 7px;
+
+  background: #151515;
+
+  border: 1px solid #333;
+}
+
+.health-bar div {
+  height: 100%;
+
+  background: #e50914;
+
+  transition: width 0.15s;
+}
+
+.kills {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.kills strong {
+  font-size: 20px;
+}
+
+.ammo {
+  display: flex;
+
+  align-items: baseline;
+
+  gap: 8px;
+
+  text-shadow:
+    0 3px 15px black;
+}
+
+.ammo strong {
+  font-size: 45px;
+}
+
+.ammo span {
+  color: #aaa;
+
+  font-size: 18px;
+}
+
+.controls {
+  position: absolute;
+
+  bottom: 12px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  z-index: 40;
+
+  color: #777;
+
+  font-size: 9px;
+
+  letter-spacing: 2px;
+
+  white-space: nowrap;
+}
+
+.controls span {
+  color: #ddd;
+
+  margin-left: 16px;
+}
+
+.reload {
+  position: absolute;
+
+  left: 50%;
+  bottom: 28%;
+
+  transform: translateX(-50%);
+
+  z-index: 50;
+
+  color: white;
+
+  font-weight: 900;
+
+  letter-spacing: 5px;
+
+  text-shadow:
+    0 0 15px black;
+
+  animation:
+    reloadBlink 0.6s infinite alternate;
+}
+
+@keyframes reloadBlink {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =====================================
+   CROSSHAIR
+===================================== */
+
+.crosshair {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 26px;
+  height: 26px;
+
+  z-index: 40;
+
+  pointer-events: none;
+}
+
+.crosshair i {
+  position: absolute;
+
+  display: block;
+
+  background: white;
+
+  box-shadow:
+    0 0 5px black;
+}
+
+.crosshair i:nth-child(1) {
+  width: 2px;
+  height: 7px;
+
+  left: 12px;
+  top: 0;
+}
+
+.crosshair i:nth-child(2) {
+  width: 2px;
+  height: 7px;
+
+  left: 12px;
+  bottom: 0;
+}
+
+.crosshair i:nth-child(3) {
+  width: 7px;
+  height: 2px;
+
+  left: 0;
+  top: 12px;
+}
+
+.crosshair i:nth-child(4) {
+  width: 7px;
+  height: 2px;
+
+  right: 0;
+  top: 12px;
+}
+
+/* =====================================
+   VIGNETTE
+===================================== */
+
+.game-vignette {
+  position: absolute;
+  inset: 0;
+
+  z-index: 10;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 45%,
+      rgba(0,0,0,.78) 100%
+    );
+}
+
+/* =====================================
+   OVERLAYS
+===================================== */
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+
+  z-index: 999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      rgba(0,0,0,.84),
+      rgba(0,0,0,.97)
+    );
+
+  color: white;
+
+  text-align: center;
+}
+
+.result-box,
+.pause-box {
+  width: min(650px, 90vw);
+}
+
+.result-box > span,
+.pause-box > span {
+  color: #e50914;
+
+  font-size: 11px;
+
+  font-weight: 900;
+
+  letter-spacing: 5px;
+}
+
+.result-box h1,
+.pause-box h1 {
+  margin: 15px 0 30px;
+
+  font-size: clamp(45px, 8vw, 90px);
+}
+
+.result-box p {
+  color: #999;
+
+  letter-spacing: 3px;
+}
+
+.result-box button,
+.pause-box button {
+  display: block;
+
+  width: 320px;
+
+  margin: 12px auto;
+
+  padding: 15px;
+
+  background: #151515;
+
+  border: 1px solid #555;
+
+  color: white;
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+}
+
+.result-box button:first-of-type,
+.pause-box button:first-of-type {
+  background: #9b080d;
+
+  border-color: #e50914;
+}
+
+.result-box button:hover,
+.pause-box button:hover {
+  background: #e50914;
+}
+
+/* =====================================
+   MISSIONS
+===================================== */
+
+.mission-box {
+  max-width: 800px;
+}
+
+.mission-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 20px;
+
+  margin: 10px 0;
+
+  padding: 15px 20px;
+
+  background: rgba(255,255,255,.05);
+
+  border: 1px solid #292929;
+
+  text-align: left;
+}
+
+.mission-card > strong {
+  color: #e50914;
+
+  font-size: 25px;
+}
+
+.mission-card h2 {
+  margin: 0 0 5px;
+
+  font-size: 15px;
+
+  letter-spacing: 2px;
+}
+
+.mission-card p {
+  margin: 0;
+
+  font-size: 10px;
+
+  letter-spacing: 2px;
+}
+
+/* =====================================
+   SETTINGS
+===================================== */
+
+.settings-screen {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      90deg,
+      #030303,
+      #171b1c,
+      #030303
+    );
+
+  color: white;
+}
+
+.settings-panel {
+  width: min(720px, 90vw);
+
+  padding: 40px;
+
+  background:
+    rgba(10,10,10,.95);
+
+  border: 1px solid #333;
+
+  box-shadow:
+    0 30px 100px rgba(0,0,0,.8);
+}
+
+.settings-header {
+  border-bottom: 1px solid #333;
+
+  margin-bottom: 20px;
+
+  padding-bottom: 20px;
+}
+
+.settings-header span {
+  color: #e50914;
+
+  font-size: 11px;
+
+  font-weight: 900;
+
+  letter-spacing: 5px;
+}
+
+.settings-header h1 {
+  margin: 8px 0 0;
+
+  font-size: 48px;
+
+  letter-spacing: 3px;
+}
+
+.setting-row {
+  display: grid;
+
+  grid-template-columns: 1fr 260px;
+
+  align-items: center;
+
+  gap: 30px;
+
+  min-height: 70px;
+
+  border-bottom: 1px solid #222;
+}
+
+.setting-row label {
+  display: flex;
+
+  justify-content: space-between;
+
+  color: #ccc;
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+}
+
+.setting-row label strong {
+  color: #e50914;
+}
+
+.setting-row input[type="range"] {
+  width: 100%;
+
+  accent-color: #e50914;
+}
+
+.setting-row select {
+  padding: 10px;
+
+  background: #111;
+
+  border: 1px solid #444;
+
+  color: white;
+}
+
+.checkbox-row {
+  grid-template-columns: 1fr auto;
+}
+
+.checkbox-row input {
+  width: 20px;
+  height: 20px;
+
+  accent-color: #e50914;
+}
+
+.settings-buttons {
+  margin-top: 30px;
+}
+
+.settings-buttons button {
+  width: 100%;
+
+  padding: 15px;
+
+  border: 1px solid #e50914;
+
+  background: #97080d;
+
+  color: white;
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+}
+
+/* =====================================
+   VICTORY / DEFEAT
+===================================== */
+
+.victory-screen {
+  background:
+    radial-gradient(
+      circle,
+      rgba(20,130,110,.12),
+      #000 70%
+    );
+}
+
+.danger-screen {
+  background:
+    radial-gradient(
+      circle,
+      rgba(180,0,0,.16),
+      #000 70%
+    );
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 700px) {
+  .menu-content {
+    margin-left: 30px;
+  }
+
+  .menu-content button {
+    width: 260px;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .location {
+    display: none;
+  }
+
+  .game-top {
+    left: 25px;
+  }
+
+  .bottom-hud {
+    left: 15px;
+    right: 15px;
+  }
+
+  .health {
+    width: 180px;
+  }
+
+  .health-bar {
+    width: 80px;
+  }
+
+  .setting-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+
+    padding: 15px 0;
+  }
+
+  .settings-panel {
+    padding: 25px;
+  }
+}
