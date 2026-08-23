@@ -949,4 +949,88 @@ button {
   .settings-panel {
     padding: 25px;
   }
+
+  .main-menu {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background:
+    radial-gradient(circle at center, #202020 0%, #050505 55%, #000 100%);
+
+  color: white;
+  overflow: hidden;
+}
+
+.ds-logo {
+  width: 230px;
+  height: 230px;
+  object-fit: contain;
+
+  margin-bottom: 15px;
+
+  filter:
+    drop-shadow(0 0 15px rgba(255, 180, 40, 0.45))
+    drop-shadow(0 0 35px rgba(255, 180, 40, 0.2));
+
+  animation: logoIntro 1.5s ease-out;
+}
+
+.main-menu h1 {
+  margin: 5px 0;
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+}
+
+.main-menu p {
+  margin: 5px 0 30px;
+  letter-spacing: 5px;
+  color: #d8d8d8;
+}
+
+.main-menu button {
+  width: 280px;
+  margin: 7px;
+  padding: 16px;
+
+  border: 1px solid #d99a25;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 3px;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.main-menu button:hover {
+  background: #d99a25;
+  color: black;
+  transform: scale(1.04);
+  box-shadow: 0 0 25px rgba(217, 154, 37, 0.5);
+}
+
+@keyframes logoIntro {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-8deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
 }

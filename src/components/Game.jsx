@@ -1580,7 +1580,27 @@ function Game() {
   // -----------------------------
   // MAIN MENU
   // -----------------------------
+<div className="main-menu">
 
+  <img
+    src={dsLogo}
+    alt="DS Deeboy Studios"
+    className="ds-logo"
+  />
+
+  <h1>FPS 2026</h1>
+
+  <p>DISCOVER THE UNKNOWN</p>
+
+  <button onClick={() => setScreen("missions")}>
+    PLAY GAME
+  </button>
+
+  <button onClick={() => setScreen("settings")}>
+    SETTINGS
+  </button>
+
+</div>
   if (screen === "menu") {
     return (
       <div className="main-menu">
