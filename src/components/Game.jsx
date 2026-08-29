@@ -36,66 +36,15 @@ const START_ENEMIES = [
   { x: 14.5, y: 14.5 },
   { x: 4.5, y: 17.5 },
 ];
-if (screen === "jobs") {
-  return (
-    <div className="jobs-screen">
 
-      <div className="jobs-panel">
+const clamp = (value, min, max) =>
+  Math.max(min, Math.min(max, value));
 
-        <h1>JOBS</h1>
-
-        <p className="money">
-          MONEY: $5,000
-        </p>
-
-        <div className="job-list">
-
-          <button className="job-card">
-            <h2>SECURITY GUARD</h2>
-            <p>Protect buildings and keep the area safe.</p>
-            <strong>$500 / DAY</strong>
-          </button>
-
-          <button className="job-card">
-            <h2>DELIVERY DRIVER</h2>
-            <p>Deliver packages around the city.</p>
-            <strong>$350 / DAY</strong>
-          </button>
-
-          <button className="job-card">
-            <h2>MECHANIC</h2>
-            <p>Repair vehicles and earn money.</p>
-            <strong>$600 / DAY</strong>
-          </button>
-
-          <button className="job-card">
-            <h2>SOLDIER</h2>
-            <p>Take on dangerous military missions.</p>
-            <strong>$1,000 / MISSION</strong>
-          </button>
-
-        </div>
-
-        <button
-          className="back-button"
-          onClick={() => setScreen("menu")}
-        >
-          BACK
-        </button>
-
-      </div>
-
-    </div>
-  );
-}
-const clamp = (v, min, max) =>
-  Math.max(min, Math.min(max, v));
-
-const  normalizeAngle = (angle) => {
+const normalizeAngle = (angle) => {
   while (angle > Math.PI) angle -= Math.PI * 2;
   while (angle < -Math.PI) angle += Math.PI * 2;
   return angle;
-}
+};
 
 function Game() {
   const canvasRef = useRef(null);
@@ -150,9 +99,29 @@ function Game() {
     invertMouse: false,
   });
 
-  // -----------------------------
-  // START / RESET GAME
-  // -----------------------------
+  // =========================
+  // WALL CHECK
+  // =========================
+
+  const isWall = (x, y) => {
+    const gx = Math.floor(x / TILE);
+    const gy = Math.floor(y / TILE);
+
+    if (
+      gy < 0 ||
+      gy >= MAP.length ||
+      gx < 0 ||
+      gx >= MAP[0].length
+    ) {
+      return true;
+    }
+
+    return MAP[gy][gx] === "#";
+  };
+
+  // =========================
+  // START GAME
+  // =========================
 
   const startGame = () => {
     playerRef.current = {
@@ -203,34 +172,34 @@ function Game() {
 
     setTimeout(() => {
       canvasRef.current?.requestPointerLock();
-    }, 100);
+    }, 150);
   };
 
-  // -----------------------------
+  // =========================
   // INTRO
-  // -----------------------------
+  // =========================
 
   useEffect(() => {
+    if (screen !== "intro") return;
+
     const timer = setTimeout(() => {
       setScreen("menu");
-    }, 3500);
+    }, 3000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [screen]);
 
-  // -----------------------------
+  // =========================
   // KEYBOARD
-  // -----------------------------
+  // =========================
 
   useEffect(() => {
     const down = (event) => {
       keysRef.current[event.code] = true;
 
-      if (event.code === "Escape") {
-        if (screen === "game") {
-          document.exitPointerLock?.();
-          setScreen("pause");
-        }
+      if (event.code === "Escape" && screen === "game") {
+        document.exitPointerLock?.();
+        setScreen("pause");
       }
 
       if (event.code === "KeyR" && screen === "game") {
@@ -251,16 +220,17 @@ function Game() {
     };
   }, [screen]);
 
-  // -----------------------------
+  // =========================
   // MOUSE
-  // -----------------------------
+  // =========================
 
   useEffect(() => {
     const move = (event) => {
       if (screen !== "game") return;
       if (!mouseRef.current.locked) return;
 
-      const sensitivity = settings.sensitivity * 0.00055;
+      const sensitivity =
+        settings.sensitivity * 0.00055;
 
       playerRef.current.angle +=
         event.movementX * sensitivity;
@@ -280,7 +250,6 @@ function Game() {
 
     return () => {
       window.removeEventListener("mousemove", move);
-
       document.removeEventListener(
         "pointerlockchange",
         pointerLock
@@ -288,29 +257,9 @@ function Game() {
     };
   }, [screen, settings.sensitivity]);
 
-  // -----------------------------
-  // WALL COLLISION
-  // -----------------------------
-
-  const isWall = (x, y) => {
-    const gx = Math.floor(x / TILE);
-    const gy = Math.floor(y / TILE);
-
-    if (
-      gy < 0 ||
-      gy >= MAP.length ||
-      gx < 0 ||
-      gx >= MAP[0].length
-    ) {
-      return true;
-    }
-
-    return MAP[gy][gx] === "#";
-  };
-
-  // -----------------------------
+  // =========================
   // RELOAD
-  // -----------------------------
+  // =========================
 
   const reload = () => {
     const weapon = weaponRef.current;
@@ -327,9 +276,58 @@ function Game() {
     }));
   };
 
-  // -----------------------------
+  // =========================
+  // GUN SOUND
+  // =========================
+
+  const playGunSound = () => {
+    try {
+      const AudioContext =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+      if (!AudioContext) return;
+
+      const audio = new AudioContext();
+
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+
+      oscillator.type = "sawtooth";
+
+      oscillator.frequency.setValueAtTime(
+        120,
+        audio.currentTime
+      );
+
+      oscillator.frequency.exponentialRampToValueAtTime(
+        40,
+        audio.currentTime + 0.12
+      );
+
+      gain.gain.setValueAtTime(
+        settings.volume / 100,
+        audio.currentTime
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audio.currentTime + 0.14
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.14);
+    } catch {
+      // Audio unavailable.
+    }
+  };
+
+  // =========================
   // SHOOT
-  // -----------------------------
+  // =========================
 
   const shoot = () => {
     const weapon = weaponRef.current;
@@ -369,9 +367,11 @@ function Game() {
 
       difference = normalizeAngle(difference);
 
-      // More precise aiming
       const aimTolerance =
-        Math.max(0.035, 180 / Math.max(distance, 180) * 0.045);
+        Math.max(
+          0.035,
+          180 / Math.max(distance, 180) * 0.045
+        );
 
       if (
         Math.abs(difference) < aimTolerance &&
@@ -401,57 +401,9 @@ function Game() {
     }));
   };
 
-  // -----------------------------
-  // SOUND
-  // -----------------------------
-
-  const playGunSound = () => {
-    try {
-      const AudioContext =
-        window.AudioContext ||
-        window.webkitAudioContext;
-
-      if (!AudioContext) return;
-
-      const audio = new AudioContext();
-
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-
-      oscillator.type = "sawtooth";
-      oscillator.frequency.setValueAtTime(
-        110,
-        audio.currentTime
-      );
-
-      oscillator.frequency.exponentialRampToValueAtTime(
-        45,
-        audio.currentTime + 0.12
-      );
-
-      gain.gain.setValueAtTime(
-        Math.min(settings.volume / 100, 0.7),
-        audio.currentTime
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audio.currentTime + 0.14
-      );
-
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-
-      oscillator.start();
-      oscillator.stop(audio.currentTime + 0.14);
-    } catch {
-      // Audio unavailable — gameplay continues.
-    }
-  };
-
-  // -----------------------------
+  // =========================
   // PLAYER MOVEMENT
-  // -----------------------------
+  // =========================
 
   const updatePlayer = (delta) => {
     const player = playerRef.current;
@@ -465,10 +417,9 @@ function Game() {
     if (keys.KeyD) strafe += 1;
     if (keys.KeyA) strafe -= 1;
 
-    const moving =
-      forward !== 0 || strafe !== 0;
-
-    if (!moving) return;
+    if (forward === 0 && strafe === 0) {
+      return;
+    }
 
     const sprint =
       keys.ShiftLeft || keys.ShiftRight;
@@ -476,10 +427,8 @@ function Game() {
     const speed =
       (sprint ? 250 : 155) * delta;
 
-    const length = Math.hypot(
-      forward,
-      strafe
-    );
+    const length =
+      Math.hypot(forward, strafe);
 
     forward /= length;
     strafe /= length;
@@ -513,12 +462,13 @@ function Game() {
       player.y += dy;
     }
 
-    player.bob += delta * (sprint ? 13 : 9);
+    player.bob +=
+      delta * (sprint ? 13 : 9);
   };
 
-  // -----------------------------
+  // =========================
   // ENEMY AI
-  // -----------------------------
+  // =========================
 
   const updateEnemies = (delta) => {
     const player = playerRef.current;
@@ -534,25 +484,27 @@ function Game() {
       enemy.attackCooldown -= delta * 1000;
       enemy.walkTime += delta;
 
-      // Enemy becomes alert
       if (distance < 650) {
         enemy.alert = true;
       }
 
-      // Move toward player
       if (
         enemy.alert &&
         distance > 105 &&
         distance < 800
       ) {
         const speed =
-          35 + Math.sin(enemy.walkTime * 3) * 8;
+          35 +
+          Math.sin(enemy.walkTime * 3) * 8;
 
         const nx = dx / distance;
         const ny = dy / distance;
 
-        const moveX = nx * speed * delta;
-        const moveY = ny * speed * delta;
+        const moveX =
+          nx * speed * delta;
+
+        const moveY =
+          ny * speed * delta;
 
         if (!isWall(enemy.x + moveX, enemy.y)) {
           enemy.x += moveX;
@@ -563,7 +515,6 @@ function Game() {
         }
       }
 
-      // Enemy attack
       if (
         enemy.alert &&
         distance < 300 &&
@@ -587,9 +538,9 @@ function Game() {
     }
   };
 
-  // -----------------------------
+  // =========================
   // RAYCAST
-  // -----------------------------
+  // =========================
 
   const castRay = (
     ctx,
@@ -679,9 +630,9 @@ function Game() {
     return MAX_DEPTH;
   };
 
-  // -----------------------------
+  // =========================
   // DRAW ENEMIES
-  // -----------------------------
+  // =========================
 
   const drawEnemies = (
     ctx,
@@ -751,14 +702,19 @@ function Game() {
         continue;
       }
 
-      // Enemy body depth check
-      const centerColumn = Math.floor(
-        clamp(screenX, 0, canvas.width - 1)
-      );
+      const centerColumn =
+        Math.floor(
+          clamp(
+            screenX,
+            0,
+            canvas.width - 1
+          )
+        );
 
       if (
         depthBuffer[centerColumn] &&
-        distance > depthBuffer[centerColumn] + 30
+        distance >
+          depthBuffer[centerColumn] + 30
       ) {
         continue;
       }
@@ -771,7 +727,8 @@ function Game() {
 
       ctx.ellipse(
         screenX,
-        canvas.height / 2 + height * 0.48,
+        canvas.height / 2 +
+          height * 0.48,
         width * 0.55,
         height * 0.08,
         0,
@@ -790,8 +747,10 @@ function Game() {
 
       const headGradient =
         ctx.createRadialGradient(
-          screenX - headRadius * 0.3,
-          headY - headRadius * 0.3,
+          screenX -
+            headRadius * 0.3,
+          headY -
+            headRadius * 0.3,
           1,
           screenX,
           headY,
@@ -829,7 +788,8 @@ function Game() {
 
       ctx.arc(
         screenX,
-        headY - headRadius * 0.15,
+        headY -
+          headRadius * 0.15,
         headRadius * 1.08,
         Math.PI,
         Math.PI * 2
@@ -837,7 +797,7 @@ function Game() {
 
       ctx.fill();
 
-      // Body armor
+      // Body
       const bodyGradient =
         ctx.createLinearGradient(
           left,
@@ -870,12 +830,13 @@ function Game() {
         height * 0.5
       );
 
-      // Armor plates
+      // Armor
       ctx.fillStyle =
         "rgba(150,160,150,.18)";
 
       ctx.fillRect(
-        screenX - width * 0.25,
+        screenX -
+          width * 0.25,
         top + height * 0.4,
         width * 0.5,
         height * 0.15
@@ -885,25 +846,27 @@ function Game() {
       ctx.fillStyle = "#090909";
 
       ctx.fillRect(
-        screenX + width * 0.25,
+        screenX +
+          width * 0.25,
         top + height * 0.45,
         width * 0.55,
         height * 0.07
       );
 
-      // Enemy marker
+      // Alert
       if (enemy.alert) {
         ctx.fillStyle = "#e33";
 
         ctx.fillRect(
-          screenX - width * 0.2,
+          screenX -
+            width * 0.2,
           top - 12,
           width * 0.4,
           4
         );
       }
 
-      // Health bar
+      // Health
       ctx.fillStyle = "#090909";
 
       ctx.fillRect(
@@ -919,34 +882,41 @@ function Game() {
         left,
         top - 24,
         width *
-          clamp(enemy.health / 100, 0, 1),
+          clamp(
+            enemy.health / 100,
+            0,
+            1
+          ),
         6
       );
     }
   };
 
-  // -----------------------------
-  // 3D-STYLE WEAPON
-  // -----------------------------
+  // =========================
+  // WEAPON
+  // =========================
 
   const drawWeapon = (ctx, canvas) => {
     const weapon = weaponRef.current;
 
     const sway =
-      Math.sin(playerRef.current.bob) * 4;
+      Math.sin(
+        playerRef.current.bob
+      ) * 4;
 
     const recoil = weapon.recoil;
 
     const cx =
-      canvas.width / 2 + sway;
+      canvas.width / 2 +
+      sway;
 
     const baseY =
-      canvas.height + 45 - recoil;
+      canvas.height +
+      45 -
+      recoil;
 
     // Arms
-    const skin = "#8f654e";
-
-    ctx.fillStyle = skin;
+    ctx.fillStyle = "#8f654e";
 
     ctx.beginPath();
 
@@ -972,7 +942,7 @@ function Game() {
 
     ctx.fill();
 
-    // Rifle receiver
+    // Gun
     const gunGradient =
       ctx.createLinearGradient(
         cx - 110,
@@ -1073,17 +1043,6 @@ function Game() {
       155
     );
 
-    // Barrel highlight
-    ctx.fillStyle =
-      "rgba(255,255,255,.12)";
-
-    ctx.fillRect(
-      cx - 20,
-      baseY - 320,
-      8,
-      125
-    );
-
     // Sight
     ctx.fillStyle = "#050505";
 
@@ -1106,7 +1065,8 @@ function Game() {
     // Muzzle flash
     if (weapon.flash > 0) {
       const size =
-        35 + Math.random() * 25;
+        35 +
+        Math.random() * 25;
 
       const gradient =
         ctx.createRadialGradient(
@@ -1149,9 +1109,9 @@ function Game() {
     }
   };
 
-  // -----------------------------
+  // =========================
   // MINIMAP
-  // -----------------------------
+  // =========================
 
   const drawMinimap = (ctx) => {
     const size = 150;
@@ -1198,10 +1158,14 @@ function Game() {
       playerRef.current;
 
     const px =
-      x + (player.x / TILE) * cell;
+      x +
+      (player.x / TILE) *
+        cell;
 
     const py =
-      y + (player.y / TILE) * cell;
+      y +
+      (player.y / TILE) *
+        cell;
 
     ctx.fillStyle = "#32e0c0";
 
@@ -1220,9 +1184,9 @@ function Game() {
     ctx.restore();
   };
 
-  // -----------------------------
-  // RENDER LOOP
-  // -----------------------------
+  // =========================
+  // GAME LOOP
+  // =========================
 
   useEffect(() => {
     if (screen !== "game") return;
@@ -1231,14 +1195,19 @@ function Game() {
 
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx =
+      canvas.getContext("2d");
 
     let frame;
-    let previous = performance.now();
+    let previous =
+      performance.now();
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width =
+        window.innerWidth;
+
+      canvas.height =
+        window.innerHeight;
     };
 
     resize();
@@ -1265,40 +1234,45 @@ function Game() {
 
       game.elapsed += delta;
 
-      // Timers
       weapon.cooldown =
         Math.max(
           0,
-          weapon.cooldown - delta * 1000
+          weapon.cooldown -
+            delta * 1000
         );
 
       weapon.flash =
         Math.max(
           0,
-          weapon.flash - delta * 1000
+          weapon.flash -
+            delta * 1000
         );
 
       weapon.recoil =
         Math.max(
           0,
-          weapon.recoil - delta * 35
+          weapon.recoil -
+            delta * 35
         );
 
       game.hitMarker =
         Math.max(
           0,
-          game.hitMarker - delta * 1000
+          game.hitMarker -
+            delta * 1000
         );
 
       game.damageFlash =
         Math.max(
           0,
-          game.damageFlash - delta * 1000
+          game.damageFlash -
+            delta * 1000
         );
 
-      // Reload timer
+      // Reload
       if (weapon.reload > 0) {
-        weapon.reload -= delta * 1000;
+        weapon.reload -=
+          delta * 1000;
 
         if (weapon.reload <= 0) {
           const needed =
@@ -1326,7 +1300,6 @@ function Game() {
         updatePlayer(delta);
         updateEnemies(delta);
 
-        // Automatic fire while mouse held
         if (
           mouseRef.current.firing &&
           mouseRef.current.locked
@@ -1336,7 +1309,8 @@ function Game() {
 
         const alive =
           enemiesRef.current.filter(
-            (enemy) => enemy.alive
+            (enemy) =>
+              enemy.alive
           ).length;
 
         if (
@@ -1352,7 +1326,9 @@ function Game() {
 
         setHud((old) => ({
           ...old,
-          health: Math.ceil(game.health),
+          health: Math.ceil(
+            game.health
+          ),
           ammo: weapon.ammo,
           reserve: weapon.reserve,
           kills: game.kills,
@@ -1361,10 +1337,7 @@ function Game() {
         }));
       }
 
-      // -------------------------
-      // SKY
-      // -------------------------
-
+      // Sky
       const horizon =
         canvas.height * 0.48;
 
@@ -1400,10 +1373,7 @@ function Game() {
         horizon
       );
 
-      // -------------------------
-      // GROUND
-      // -------------------------
-
+      // Ground
       const ground =
         ctx.createLinearGradient(
           0,
@@ -1433,28 +1403,18 @@ function Game() {
         0,
         horizon,
         canvas.width,
-        canvas.height - horizon
+        canvas.height -
+          horizon
       );
 
-      // Fog
-      ctx.fillStyle =
-        "rgba(190,180,155,.08)";
-
-      ctx.fillRect(
-        0,
-        horizon - 20,
-        canvas.width,
-        80
-      );
-
-      // -------------------------
-      // WALLS
-      // -------------------------
-
-      const columns = Math.min(
-        500,
-        Math.floor(canvas.width / 2)
-      );
+      // Walls
+      const columns =
+        Math.min(
+          500,
+          Math.floor(
+            canvas.width / 2
+          )
+        );
 
       const depthBuffer =
         new Array(columns);
@@ -1465,7 +1425,8 @@ function Game() {
         i++
       ) {
         const cameraX =
-          i / columns - 0.5;
+          i / columns -
+          0.5;
 
         const angle =
           playerRef.current.angle +
@@ -1476,7 +1437,9 @@ function Game() {
             ctx,
             canvas,
             angle,
-            i * (canvas.width / columns),
+            i *
+              (canvas.width /
+                columns),
             columns
           );
       }
@@ -1494,10 +1457,7 @@ function Game() {
 
       drawMinimap(ctx);
 
-      // -------------------------
-      // HIT MARKER
-      // -------------------------
-
+      // Hit marker
       if (game.hitMarker > 0) {
         ctx.strokeStyle = "white";
         ctx.lineWidth = 3;
@@ -1553,10 +1513,7 @@ function Game() {
         ctx.stroke();
       }
 
-      // -------------------------
-      // DAMAGE FLASH
-      // -------------------------
-
+      // Damage
       if (game.damageFlash > 0) {
         ctx.fillStyle =
           `rgba(220,0,0,${
@@ -1586,11 +1543,14 @@ function Game() {
         resize
       );
     };
-  }, [screen, settings.sensitivity]);
+  }, [
+    screen,
+    settings.sensitivity,
+  ]);
 
-  // -----------------------------
-  // CANVAS MOUSE
-  // -----------------------------
+  // =========================
+  // MOUSE BUTTONS
+  // =========================
 
   const handleMouseDown = () => {
     if (screen !== "game") return;
@@ -1608,15 +1568,14 @@ function Game() {
     mouseRef.current.firing = false;
   };
 
-  // -----------------------------
-  // INTRO
-  // -----------------------------
+  // =========================
+  // INTRO SCREEN
+  // =========================
 
   if (screen === "intro") {
     return (
       <div className="studio-intro">
         <div className="intro-glow" />
-
         <div className="intro-line" />
 
         <h1>DEEBOY STUDIOS</h1>
@@ -1628,9 +1587,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
   // MAIN MENU
-  // -----------------------------
+  // =========================
 
   if (screen === "menu") {
     return (
@@ -1656,18 +1615,21 @@ function Game() {
           <button onClick={startGame}>
             PLAY MISSION
           </button>
-<button
-  type="button"
-  onClick={() => setScreen("jobs")}
->
-  JOBS
-</button>
+
           <button
             onClick={() =>
               setScreen("missions")
             }
           >
             MISSIONS
+          </button>
+
+          <button
+            onClick={() =>
+              setScreen("jobs")
+            }
+          >
+            JOBS
           </button>
 
           <button
@@ -1695,9 +1657,80 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
+  // JOBS
+  // =========================
+
+  if (screen === "jobs") {
+    return (
+      <div className="overlay-screen">
+
+        <div className="result-box">
+
+          <span>FPS 2026 CAREER</span>
+
+          <h1>JOBS</h1>
+
+          <p>
+            MONEY: $5,000
+          </p>
+
+          <button
+            onClick={() =>
+              alert(
+                "Security Guard job selected."
+              )
+            }
+          >
+            SECURITY GUARD — $500 / DAY
+          </button>
+
+          <button
+            onClick={() =>
+              alert(
+                "Delivery Driver job selected."
+              )
+            }
+          >
+            DELIVERY DRIVER — $350 / DAY
+          </button>
+
+          <button
+            onClick={() =>
+              alert(
+                "Mechanic job selected."
+              )
+            }
+          >
+            MECHANIC — $600 / DAY
+          </button>
+
+          <button
+            onClick={() =>
+              alert(
+                "Soldier mission selected."
+              )
+            }
+          >
+            SOLDIER — $1,000 / MISSION
+          </button>
+
+          <button
+            onClick={() =>
+              setScreen("menu")
+            }
+          >
+            BACK
+          </button>
+
+        </div>
+      </div>
+    );
+  }
+
+  // =========================
   // MISSIONS
-  // -----------------------------
+  // =========================
 
   if (screen === "missions") {
     return (
@@ -1705,31 +1738,51 @@ function Game() {
 
         <div className="result-box mission-box">
 
-          <span>FPS 2026 CAMPAIGN</span>
+          <span>
+            FPS 2026 CAMPAIGN
+          </span>
 
           <h1>MISSIONS</h1>
 
           <div className="mission-card">
             <strong>01</strong>
+
             <div>
-              <h2>OPERATION NIGHTFALL</h2>
-              <p>SECURE THE BATTLEFIELD</p>
+              <h2>
+                OPERATION NIGHTFALL
+              </h2>
+
+              <p>
+                SECURE THE BATTLEFIELD
+              </p>
             </div>
           </div>
 
           <div className="mission-card">
             <strong>02</strong>
+
             <div>
-              <h2>BROKEN SIGNAL</h2>
-              <p>LOCATE THE ENEMY POSITION</p>
+              <h2>
+                BROKEN SIGNAL
+              </h2>
+
+              <p>
+                LOCATE THE ENEMY POSITION
+              </p>
             </div>
           </div>
 
           <div className="mission-card">
             <strong>03</strong>
+
             <div>
-              <h2>UNKNOWN TERRITORY</h2>
-              <p>DISCOVER WHAT LIES AHEAD</p>
+              <h2>
+                UNKNOWN TERRITORY
+              </h2>
+
+              <p>
+                DISCOVER WHAT LIES AHEAD
+              </p>
             </div>
           </div>
 
@@ -1750,9 +1803,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
   // SETTINGS
-  // -----------------------------
+  // =========================
 
   if (screen === "settings") {
     return (
@@ -1766,8 +1819,10 @@ function Game() {
           </div>
 
           <div className="setting-row">
+
             <label>
               MOUSE SENSITIVITY
+
               <strong>
                 {settings.sensitivity}
               </strong>
@@ -1777,20 +1832,27 @@ function Game() {
               type="range"
               min="1"
               max="10"
-              value={settings.sensitivity}
+              value={
+                settings.sensitivity
+              }
               onChange={(e) =>
                 setSettings({
                   ...settings,
                   sensitivity:
-                    Number(e.target.value),
+                    Number(
+                      e.target.value
+                    ),
                 })
               }
             />
+
           </div>
 
           <div className="setting-row">
+
             <label>
               MASTER VOLUME
+
               <strong>
                 {settings.volume}%
               </strong>
@@ -1805,15 +1867,20 @@ function Game() {
                 setSettings({
                   ...settings,
                   volume:
-                    Number(e.target.value),
+                    Number(
+                      e.target.value
+                    ),
                 })
               }
             />
+
           </div>
 
           <div className="setting-row">
+
             <label>
               GRAPHICS
+
               <strong>
                 {settings.graphics}
               </strong>
@@ -1824,7 +1891,8 @@ function Game() {
               onChange={(e) =>
                 setSettings({
                   ...settings,
-                  graphics: e.target.value,
+                  graphics:
+                    e.target.value,
                 })
               }
             >
@@ -1833,16 +1901,20 @@ function Game() {
               <option>High</option>
               <option>Ultra</option>
             </select>
+
           </div>
 
           <div className="setting-row checkbox-row">
+
             <label>
               INVERT MOUSE
             </label>
 
             <input
               type="checkbox"
-              checked={settings.invertMouse}
+              checked={
+                settings.invertMouse
+              }
               onChange={(e) =>
                 setSettings({
                   ...settings,
@@ -1851,28 +1923,25 @@ function Game() {
                 })
               }
             />
-          </div>
-
-          <div className="settings-buttons">
-
-            <button
-              onClick={() =>
-                setScreen("menu")
-              }
-            >
-              SAVE & BACK
-            </button>
 
           </div>
+
+          <button
+            onClick={() =>
+              setScreen("menu")
+            }
+          >
+            SAVE & BACK
+          </button>
 
         </div>
       </div>
     );
   }
 
-  // -----------------------------
+  // =========================
   // MULTIPLAYER
-  // -----------------------------
+  // =========================
 
   if (screen === "multiplayer") {
     return (
@@ -1880,7 +1949,9 @@ function Game() {
 
         <div className="result-box">
 
-          <span>FPS 2026 ONLINE</span>
+          <span>
+            FPS 2026 ONLINE
+          </span>
 
           <h1>MULTIPLAYER</h1>
 
@@ -1891,7 +1962,7 @@ function Game() {
           <button
             onClick={() =>
               alert(
-                "Multiplayer networking is the next system to connect."
+                "Multiplayer networking is coming soon."
               )
             }
           >
@@ -1911,9 +1982,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
   // PAUSE
-  // -----------------------------
+  // =========================
 
   if (screen === "pause") {
     return (
@@ -1950,9 +2021,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
   // GAME OVER
-  // -----------------------------
+  // =========================
 
   if (screen === "gameover") {
     return (
@@ -1960,16 +2031,21 @@ function Game() {
 
         <div className="result-box">
 
-          <span>MISSION STATUS</span>
+          <span>
+            MISSION STATUS
+          </span>
 
-          <h1>MISSION FAILED</h1>
+          <h1>
+            MISSION FAILED
+          </h1>
 
           <p>
             THE BATTLEFIELD HAS BEEN LOST.
           </p>
 
           <p>
-            KILLS: {gameRef.current.kills}
+            KILLS:{" "}
+            {gameRef.current.kills}
           </p>
 
           <button onClick={startGame}>
@@ -1989,9 +2065,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
+  // =========================
   // VICTORY
-  // -----------------------------
+  // =========================
 
   if (screen === "victory") {
     return (
@@ -1999,9 +2075,13 @@ function Game() {
 
         <div className="result-box">
 
-          <span>MISSION COMPLETE</span>
+          <span>
+            MISSION COMPLETE
+          </span>
 
-          <h1>AREA SECURED</h1>
+          <h1>
+            AREA SECURED
+          </h1>
 
           <p>
             YOU DISCOVERED THE UNKNOWN.
@@ -2029,9 +2109,9 @@ function Game() {
     );
   }
 
-  // -----------------------------
-  // GAME
-  // -----------------------------
+  // =========================
+  // GAME SCREEN
+  // =========================
 
   return (
     <div className="game-container">
@@ -2049,7 +2129,9 @@ function Game() {
 
         <div className="mission">
 
-          <span>MISSION 01</span>
+          <span>
+            MISSION 01
+          </span>
 
           <strong>
             OPERATION NIGHTFALL
@@ -2078,14 +2160,19 @@ function Game() {
 
         <div className="health">
 
-          <small>HEALTH</small>
+          <small>
+            HEALTH
+          </small>
 
           <div className="health-bar">
+
             <div
               style={{
-                width: `${hud.health}%`,
+                width:
+                  `${hud.health}%`,
               }}
             />
+
           </div>
 
           <strong>
@@ -2095,8 +2182,15 @@ function Game() {
         </div>
 
         <div className="kills">
-          <small>KILLS</small>
-          <strong>{hud.kills}</strong>
+
+          <small>
+            KILLS
+          </small>
+
+          <strong>
+            {hud.kills}
+          </strong>
+
         </div>
 
         <div className="ammo">
@@ -2122,12 +2216,19 @@ function Game() {
       )}
 
       <div className="controls">
+
         <span>WASD</span> MOVE
+
         <span>SHIFT</span> SPRINT
+
         <span>MOUSE</span> AIM
+
         <span>CLICK</span> FIRE
+
         <span>R</span> RELOAD
+
         <span>ESC</span> PAUSE
+
       </div>
 
     </div>

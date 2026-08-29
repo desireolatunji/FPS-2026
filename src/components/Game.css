@@ -165,11 +165,7 @@ button {
 ===================================== */
 
 .main-menu {
-  position: fixed;
-  inset: 0;
 
-  display: flex;
-  align-items: center;
 
   .main-menu {
   min-height: 100vh;
