@@ -1,11 +1,7 @@
 import Game from "./components/Game";
 
-const App = () => {
-  return (
-    <div>
-      <Game />
-    </div>
-  );
-};
+function App() {
+  return <Game />;
+}
 
 export default App;
