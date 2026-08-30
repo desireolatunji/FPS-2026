@@ -2408,7 +2408,7 @@ const Game = () =>{
           </div>
 
           <div className="currency">
-            💱 YES LIMA:{" "}
+            💲 LIMA:{" "}
             <strong>
               {currency.toLocaleString()}
             </strong>
@@ -2502,7 +2502,7 @@ const Game = () =>{
           </h1>
 
           <p className="shop-money">
-            💱 YES LIMA:{" "}
+            💲 LIMA:{" "}
             <strong>
               {currency.toLocaleString()}
             </strong>
@@ -2579,7 +2579,7 @@ const Game = () =>{
                           );
                         } else {
                           alert(
-                            "NOT ENOUGH YES LIMA."
+                            "NOT ENOUGH  LIMA."
                           );
                         }
                       }}
@@ -3041,13 +3041,13 @@ const Game = () =>{
           </p>
 
           <p>
-            💱 +$
+            💲 +$
             {
               gameRef.current
                 .kills *
               250
             }{" "}
-            YES LIMA
+             LIMA
           </p>
 
           <button
@@ -3110,11 +3110,11 @@ const Game = () =>{
         </div>
 
         <div className="location">
-          🏙️ UNKNOWN CITY
+          🏙️ Lagos Nigeria
         </div>
 
         <div className="game-currency">
-          💱{" "}
+          💲{" "}
           {currency.toLocaleString()}
         </div>
       </div>
