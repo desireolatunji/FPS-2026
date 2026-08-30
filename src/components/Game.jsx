@@ -77,7 +77,7 @@ const normalizeAngle = (angle) => {
   return angle;
 };
 
-function Game() {
+const Game = () =>{
   const canvasRef = useRef(null);
 
   const [screen, setScreen] = useState("intro");
