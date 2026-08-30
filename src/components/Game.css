@@ -1035,3 +1035,33 @@ button {
   }
 }
 }
+
+/* =====================================
+   MENU SCROLL BAR ONLY
+   ===================================== */
+.game-scroll {
+  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #080808;
+}
+
+.game-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.game-scroll::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+.game-scroll::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 8px;
+}
+
+.game-scroll::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}

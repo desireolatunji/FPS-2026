@@ -2399,7 +2399,7 @@ function Game() {
 
   if (screen === "menu") {
     return (
-      <div className="main-menu">
+      <div className="main-menu game-scroll">
         <div className="menu-noise" />
 
         <div className="menu-content">
