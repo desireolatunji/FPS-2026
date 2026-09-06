@@ -1037,31 +1037,49 @@ button {
 }
 
 /* =====================================
-   MENU SCROLL BAR ONLY
-   ===================================== */
-.game-scroll {
+   SCROLL BAR ONLY
+   Added without changing existing game styles
+===================================== */
+
+.main-menu {
   height: 100vh;
-  min-height: 100vh;
   max-height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #555 #080808;
 }
 
-.game-scroll::-webkit-scrollbar {
+.main-menu::-webkit-scrollbar,
+.weapon-screen::-webkit-scrollbar {
   width: 10px;
 }
 
-.game-scroll::-webkit-scrollbar-track {
+.main-menu::-webkit-scrollbar-track,
+.weapon-screen::-webkit-scrollbar-track {
   background: #080808;
 }
 
-.game-scroll::-webkit-scrollbar-thumb {
+.main-menu::-webkit-scrollbar-thumb,
+.weapon-screen::-webkit-scrollbar-thumb {
   background: #555;
   border-radius: 8px;
 }
 
-.game-scroll::-webkit-scrollbar-thumb:hover {
+.main-menu::-webkit-scrollbar-thumb:hover,
+.weapon-screen::-webkit-scrollbar-thumb:hover {
   background: #777;
 }
+
+/* Weapon shop gets its own scroll area. */
+.weapon-screen {
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-items: flex-start;
+}
+
+/* Firefox */
+.main-menu,
+.weapon-screen {
+  scrollbar-width: thin;
+  scrollbar-color: #555 #080808;
+}
+

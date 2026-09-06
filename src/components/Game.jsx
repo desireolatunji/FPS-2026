@@ -43,7 +43,7 @@ const WEAPONS = [
     id: "assault",
     name: "AR-15",
     price: 0,
-    damage: 50,
+    damage: 19,
     fireRate: 115,
     mag: 30,
     reserve: 120,
@@ -52,19 +52,46 @@ const WEAPONS = [
     id: "smg",
     name: "VX-9 SMG",
     price: 1200,
-    damage: 32,
-    fireRate: 75,
+    damage: 30,
+    fireRate: 50,
     mag: 40,
-    reserve: 160,
+    reserve: 2000,
   },
   {
     id: "rifle",
     name: "M7 RIFLE",
-    price: 2500,
-    damage: 75,
+    price: 25000,
+    damage: 40,
     fireRate: 230,
     mag: 20,
-    reserve: 100,
+    reserve: 20000,
+  },
+{
+    id: ";long troth",
+    name: "long troth",
+    price: 250,
+    damage: 50,
+    fireRate: 230,
+    mag: 20,
+    reserve: 20000,
+  },
+  {
+   id: "elener",
+   name: "elener",
+   price: 450,
+   damage: 70,
+   fireRate: 360,
+   mag: 67,
+   reserve: 20000
+  },
+   {
+    id: "silet killer",
+    name: "silet killer",
+    price: 10000000,
+    damage: 700,
+    fireRate: 230,
+    mag: 20,
+    reserve: 200,
   },
 ];
 
@@ -77,7 +104,7 @@ const normalizeAngle = (angle) => {
   return angle;
 };
 
-const Game = () =>{
+const Game=() =>{
   const canvasRef = useRef(null);
 
   const [screen, setScreen] = useState("intro");
@@ -2399,7 +2426,7 @@ const Game = () =>{
 
   if (screen === "menu") {
     return (
-      <div className="main-menu game-scroll">
+      <div className="main-menu">
         <div className="menu-noise" />
 
         <div className="menu-content">
@@ -2408,7 +2435,7 @@ const Game = () =>{
           </div>
 
           <div className="currency">
-            💲 LIMA:{" "}
+            💲  LIMA:{" "}
             <strong>
               {currency.toLocaleString()}
             </strong>
@@ -2491,7 +2518,7 @@ const Game = () =>{
 
   if (screen === "weapons") {
     return (
-      <div className="overlay-screen">
+      <div className="overlay-screen weapon-screen">
         <div className="result-box weapon-shop">
           <span>
             FPS 2026 ARMORY
