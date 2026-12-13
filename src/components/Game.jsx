@@ -41,57 +41,57 @@ const START_ENEMIES = [
 const WEAPONS = [
   {
     id: "assault",
-    name: "AR-15",
+    name: "Assault",
     price: 0,
     damage: 19,
     fireRate: 115,
     mag: 30,
-    reserve: 120,
+    reserve: 60,
   },
   {
     id: "smg",
-    name: "VX-9 SMG",
-    price: 1200,
+    name: " SMG",
+    price: 12000,
     damage: 30,
     fireRate: 50,
     mag: 40,
-    reserve: 2000,
+    reserve: 90
   },
   {
-    id: "rifle",
-    name: "M7 RIFLE",
+    id: "Rifle",
+    name: " RIFLE",
     price: 25000,
     damage: 40,
     fireRate: 230,
     mag: 20,
-    reserve: 20000,
+    reserve: 120,
   },
 {
-    id: ";long troth",
-    name: "long troth",
-    price: 250,
+    id: "Amp",
+    name: "Amp",
+    price: 40060,
     damage: 50,
     fireRate: 230,
     mag: 20,
-    reserve: 20000,
+    reserve: 150,
   },
   {
-   id: "elener",
-   name: "elener",
-   price: 450,
+   id: "Bust Rifle",
+   name: "Burst Rifle",
+   price: 500000,
    damage: 70,
    fireRate: 360,
-   mag: 67,
-   reserve: 20000
+   mag: 40,
+   reserve: 180,
   },
    {
-    id: "silet killer",
-    name: "silet killer",
+    id: "Sniper",
+    name: " Sniper",
     price: 10000000,
     damage: 700,
-    fireRate: 230,
-    mag: 20,
-    reserve: 200,
+    fireRate: 100,
+    mag: 30,
+    reserve: 210,
   },
 ];
 
@@ -2453,7 +2453,7 @@ const Game=() =>{
           <button
             onClick={startGame}
           >
-            🎮 PLAY MISSION
+             PLAY MISSION
           </button>
 
           <button
@@ -2463,7 +2463,7 @@ const Game=() =>{
               )
             }
           >
-            🎯 MISSIONS
+             MISSIONS
           </button>
 
           <button
@@ -2473,7 +2473,7 @@ const Game=() =>{
               )
             }
           >
-            🔫 BUY WEAPONS
+             BUY WEAPONS
           </button>
 
           <button
@@ -2483,7 +2483,7 @@ const Game=() =>{
               )
             }
           >
-            🌐 MULTIPLAYER
+             MULTIPLAYER
           </button>
 
           <button
@@ -2493,7 +2493,7 @@ const Game=() =>{
               )
             }
           >
-            ⚙️ SETTINGS
+             SETTINGS
           </button>
 
           <button
@@ -2501,11 +2501,16 @@ const Game=() =>{
               window.close()
             }
           >
-            🚪 QUIT GAME
+             QUIT GAME
           </button>
 
           <div className="menu-info">
-            PC • KEYBOARD + MOUSE
+            PC • KEYBOARD + MOUSE  
+          </div>
+
+          
+          <div className="menu-info">
+           Controller  players we are working on the controller controls
           </div>
         </div>
       </div>
@@ -2669,33 +2674,33 @@ const Game=() =>{
 
           <div className="mission-card">
             <strong>
-              02
+              02 comming soon
             </strong>
 
             <div>
               <h2>
-                BROKEN SIGNAL
+                BROKEN SIGNAL comming soon
               </h2>
 
               <p>
-                LOCATE THE ENEMY
+                LOCATE THE ENEMY   comming soon
               </p>
             </div>
           </div>
 
           <div className="mission-card">
             <strong>
-              03
+              03    comming soon
             </strong>
 
             <div>
               <h2>
-                UNKNOWN TERRITORY
+                UNKNOWN TERRITORY       comming soon
               </h2>
 
               <p>
                 DISCOVER WHAT
-                LIES AHEAD
+                LIES AHEAD        comming soon
               </p>
             </div>
           </div>
